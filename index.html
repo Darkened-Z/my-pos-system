@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop POS - Point of Sale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f1419;
+      --bg-card: #1a2332;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      background: #243447;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      min-height: calc(100vh - 120px);
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      overflow: hidden;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    /* Products Grid */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .product-card {
+      background: #243447;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .product-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+    }
+
+    .product-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .product-price {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .product-sku {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Cart */
+    .cart {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 320px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem;
+      background: #243447;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+    }
+
+    .cart-item-info {
+      flex: 1;
+    }
+
+    .cart-item-name {
+      font-weight: 500;
+    }
+
+    .cart-item-qty-price {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: white;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .qty-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .qty-btn.remove {
+      background: var(--danger);
+    }
+
+    .qty-display {
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+    }
+
+    .cart-totals {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .total-row.grand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 0.5rem;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 1rem;
+      margin-top: 1rem;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .checkout-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .clear-cart-btn {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      border: 1px solid var(--danger);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .clear-cart-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    /* Add Product Form */
+    .add-product-form {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    input {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #243447;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Sales History */
+    .sales-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .sale-card {
+      background: #243447;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .sale-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .sale-id {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .sale-date {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .sale-total {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .view-receipt-btn {
+      margin-top: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.85rem;
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .view-receipt-btn:hover {
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    /* Receipt Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.2s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      max-width: 400px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .receipt-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .receipt-body {
+      margin-bottom: 1rem;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.25rem;
+    }
+
+    .receipt-footer {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .modal-close {
+      width: 100%;
+      padding: 0.75rem;
+      margin-top: 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--accent-hover);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .search-box {
+      margin-bottom: 1rem;
+    }
+
+    .search-box input {
+      width: 100%;
+    }
+    .user-info {
+      margin-left: auto;
+      margin-right: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .logout-btn {
+      background: transparent !important;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .logout-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      .modal-overlay.open, .modal-overlay.open * { visibility: visible; }
+      .modal-overlay.open { position: fixed; inset: 0; background: white; }
+      .modal-overlay.open .modal { box-shadow: none; border: none; }
+      .modal-close, .modal-close * { visibility: hidden !important; display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="logo">🛒 Shop POS</div>
+      <nav class="tabs">
+        <button class="tab active" data-tab="pos">POS</button>
+        <button class="tab tab-admin hidden" data-tab="products">Products</button>
+        <button class="tab tab-admin hidden" data-tab="sales">Sales</button>
+        <button class="tab tab-admin hidden" data-tab="users">Users</button>
+        <span class="user-info" id="userInfo"></span>
+        <button class="tab logout-btn hidden" id="logoutBtn">Logout</button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="panel pos-panel">
+        <div class="panel-title">Products</div>
+        <div class="search-box">
+          <input type="text" id="productSearch" placeholder="Search products..." autocomplete="off">
+        </div>
+        <div class="products-grid" id="productsGrid"></div>
+      </div>
+
+      <div class="panel cart-panel">
+        <div class="panel-title">Cart</div>
+        <div class="cart">
+          <div class="cart-items" id="cartItems"></div>
+          <div class="cart-totals">
+            <div class="total-row">
+              <span>Subtotal</span>
+              <span id="subtotal">$0.00</span>
+            </div>
+            <div class="total-row">
+              <span>Tax (10%)</span>
+              <span id="tax">$0.00</span>
+            </div>
+            <div class="total-row grand">
+              <span>Total</span>
+              <span id="total">$0.00</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn" disabled>Complete Sale</button>
+            <button class="clear-cart-btn" id="clearCartBtn">Clear Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel products-panel hidden">
+        <div class="panel-title">Add Product</div>
+        <form class="add-product-form" id="addProductForm">
+          <div class="form-row">
+            <input type="text" name="name" placeholder="Product name" required>
+            <input type="text" name="sku" placeholder="SKU">
+          </div>
+          <div class="form-row">
+            <input type="number" name="price" placeholder="Price" step="0.01" min="0" required>
+            <input type="number" name="stock" placeholder="Stock" min="0" value="0">
+          </div>
+          <button type="submit" class="btn btn-primary">Add Product</button>
+        </form>
+        <div class="panel-title">Product List</div>
+        <div class="products-grid" id="productListGrid"></div>
+      </div>
+
+      <div class="panel sales-panel hidden">
+        <div class="panel-title">Recent Sales</div>
+        <div class="sales-list" id="salesList"></div>
+      </div>
+
+      <div class="panel users-panel hidden">
+        <div class="panel-title">Add User</div>
+        <form class="add-product-form" id="addUserForm">
+          <div class="form-row">
+            <input type="text" name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password (min 4)" required minlength="4">
+          </div>
+          <div class="form-row">
+            <select name="role" style="padding: 0.75rem; border-radius: 8px; background: #243447; color: var(--text); border: 1px solid var(--border);">
+              <option value="user">User</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">Add User</button>
+        </form>
+        <div class="panel-title">Users</div>
+        <div class="users-list" id="usersList"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="receiptModal">
+    <div class="modal">
+      <div class="receipt-header">
+        <div class="receipt-title">SHOP POS</div>
+        <div>Receipt</div>
+      </div>
+      <div class="receipt-body" id="receiptBody"></div>
+      <div class="receipt-footer" id="receiptFooter"></div>
+      <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+        <button class="modal-close" id="printReceiptBtn" style="flex: 1; background: #334155;">Print</button>
+        <button class="modal-close" id="closeReceiptBtn" style="flex: 1;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
